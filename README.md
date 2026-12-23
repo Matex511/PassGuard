@@ -26,7 +26,12 @@ It checks:
 2. Open the project folder.
 3. Run:
 
-python3 password.py
+python3 passguard.py
+
+## Week 2
+- Estimates password entropy in bits
+- Flags common words, sequences, repeats and years
+- Run test: pytest -v (needs pytest)
 
 ## Developer
 Martins Obalaja
