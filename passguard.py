@@ -1,3 +1,5 @@
+import hashlib
+import requests
 import getpass
 import math
 import string
@@ -65,6 +67,14 @@ def check_password(password):
     entropy = estimate_entropy(password)
     print(f"\nEstimated entropy: {entropy:.1f} bits")
 
+    count = check_breach(password)
+    if count is None:
+        print("Could not check breaches. Are you offline?")
+    elif count > 0:
+        print(f"WARNING: found in breaches {count} times. Don't use it.")
+    else:
+        print("Not found in known breaches.")
+
     print("\nYour password was not displayed or saved.")
 
 
@@ -117,5 +127,24 @@ def find_patterns(password):
     if re.search(r"(19|20)\d\d", text):
         found.append("Contains a year")
     return found
+
+def check_breach(password):
+    """Return the breach count, or None if the check failed."""
+    sha1 = hashlib.sha1(password.encode()).hexdigest().upper()
+    prefix, suffix = sha1[:5], sha1[5:]
+    url = f"https://api.pwnedpasswords.com/range/{prefix}"
+
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+    except requests.RequestException:
+        return None
+
+    for line in response.text.splitlines():
+        found, count = line.split(":")
+        if found == suffix:
+            return int(count)
+    return 0
+
 if __name__ == "__main__":
     main()
